@@ -18,6 +18,7 @@ export default function EditInvoicePage({
   const router = useRouter();
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [isPro, setIsPro] = useState(false);
 
   const [invoice, setInvoice] = useState<Invoice>({
     invoice_number: "",
@@ -59,6 +60,14 @@ export default function EditInvoicePage({
       }
 
       setInvoice(data as Invoice);
+
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("is_pro")
+        .eq("id", user.id)
+        .single();
+      setIsPro(profile?.is_pro || false);
+
       setLoading(false);
     }
     loadInvoice();
@@ -124,7 +133,7 @@ export default function EditInvoicePage({
   }
 
   function handleDownloadPDF() {
-    const doc = generateInvoicePDF(invoice);
+    const doc = generateInvoicePDF(invoice, { isPro });
     doc.save(`${invoice.invoice_number}.pdf`);
   }
 

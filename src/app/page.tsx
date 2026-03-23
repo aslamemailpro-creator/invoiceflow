@@ -99,34 +99,54 @@ const pricingPlans = [
     features: [
       "3 invoices per month",
       "PDF download",
-      "Basic templates",
+      "InvoiceFlow watermark",
       "Email support",
     ],
     cta: "Start Free",
     href: "/auth/signup",
     highlighted: false,
+    badge: "",
   },
   {
     name: "Pro",
     price: "$9",
     period: "/month",
-    description: "For growing businesses",
+    description: "For growing freelancers",
     features: [
       "Unlimited invoices",
+      "No watermark",
       "Custom logo on invoices",
       "Multiple currencies",
       "Priority support",
-      "Invoice reminders",
-      "Analytics dashboard",
     ],
-    cta: "Start Free Trial",
+    cta: "Get Pro",
     href: "/auth/signup?plan=pro",
     highlighted: true,
+    badge: "Most Popular",
+  },
+  {
+    name: "Business",
+    price: "$29",
+    period: "/month",
+    description: "For teams & agencies",
+    features: [
+      "Everything in Pro",
+      "5 team members",
+      "Invoice analytics",
+      "Automated reminders",
+      "Dedicated support",
+      "Custom branding",
+    ],
+    cta: "Get Business",
+    href: "/auth/signup?plan=business",
+    highlighted: false,
+    badge: "Best Value",
   },
 ];
 
 export default function Home() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const [annual, setAnnual] = useState(false);
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -189,6 +209,11 @@ export default function Home() {
           </div>
         </div>
       </nav>
+
+      {/* Promo Banner */}
+      <div className="bg-primary text-white text-center py-2.5 text-sm font-medium">
+        Launch Special — <span className="underline">Save 30% on annual plans</span> — Limited time only
+      </div>
 
       {/* Hero */}
       <section className="bg-gradient-to-br from-primary/5 via-white to-primary/10 py-20 lg:py-28">
@@ -408,31 +433,67 @@ export default function Home() {
           <p className="mt-4 text-center text-gray-600">
             Start free. Upgrade when you need more.
           </p>
-          <div className="mt-16 grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-            {pricingPlans.map((plan) => (
+
+          {/* Annual toggle */}
+          <div className="mt-10 flex items-center justify-center gap-3">
+            <span className={`text-sm font-medium ${!annual ? "text-gray-900" : "text-gray-500"}`}>Monthly</span>
+            <button
+              onClick={() => setAnnual(!annual)}
+              className={`relative w-14 h-7 rounded-full transition-colors ${annual ? "bg-primary" : "bg-gray-300"}`}
+            >
+              <span className={`absolute top-0.5 w-6 h-6 bg-white rounded-full shadow transition-transform ${annual ? "translate-x-7" : "translate-x-0.5"}`} />
+            </button>
+            <span className={`text-sm font-medium ${annual ? "text-gray-900" : "text-gray-500"}`}>
+              Annual
+              <span className="ml-1.5 text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-semibold">Save 30%</span>
+            </span>
+          </div>
+
+          <div className="mt-10 grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+            {pricingPlans.map((plan) => {
+              const monthlyPrice = parseInt(plan.price.replace("$", "")) || 0;
+              const displayPrice = annual && monthlyPrice > 0
+                ? `$${Math.round(monthlyPrice * 0.7)}`
+                : plan.price;
+              const displayPeriod = annual && monthlyPrice > 0 ? "/mo (billed annually)" : plan.period;
+
+              return (
               <div
                 key={plan.name}
-                className={`rounded-2xl p-8 ${
+                className={`rounded-2xl p-8 relative ${
                   plan.highlighted
                     ? "bg-primary text-white ring-4 ring-primary/20 scale-105"
                     : "bg-white border border-gray-200"
                 }`}
               >
+                {plan.badge && (
+                  <span className={`absolute -top-3 left-1/2 -translate-x-1/2 text-xs font-bold px-3 py-1 rounded-full ${
+                    plan.highlighted ? "bg-yellow-400 text-gray-900" : "bg-primary/10 text-primary"
+                  }`}>
+                    {plan.badge}
+                  </span>
+                )}
                 <h3
                   className={`text-lg font-semibold ${plan.highlighted ? "text-primary-light" : "text-gray-500"}`}
                 >
                   {plan.name}
                 </h3>
                 <div className="mt-4 flex items-baseline gap-1">
-                  <span className="text-4xl font-bold">{plan.price}</span>
+                  <span className="text-4xl font-bold">{displayPrice}</span>
                   <span
                     className={
                       plan.highlighted ? "text-white/70" : "text-gray-500"
                     }
                   >
-                    {plan.period}
+                    {displayPeriod}
                   </span>
                 </div>
+                {annual && monthlyPrice > 0 && (
+                  <p className={`text-xs mt-1 ${plan.highlighted ? "text-white/60" : "text-gray-400"}`}>
+                    <span className="line-through">${monthlyPrice * 12}/yr</span>{" "}
+                    <span className="font-semibold">${Math.round(monthlyPrice * 0.7 * 12)}/yr</span>
+                  </p>
+                )}
                 <p
                   className={`mt-2 ${plan.highlighted ? "text-white/80" : "text-gray-600"}`}
                 >
@@ -469,7 +530,8 @@ export default function Home() {
                   {plan.cta}
                 </Link>
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>

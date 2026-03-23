@@ -2,8 +2,12 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { Invoice } from "@/types/invoice";
 
-export function generateInvoicePDF(invoice: Invoice): jsPDF {
+export function generateInvoicePDF(
+  invoice: Invoice,
+  options: { isPro?: boolean } = {}
+): jsPDF {
   const doc = new jsPDF();
+  const { isPro = false } = options;
 
   // Header
   doc.setFontSize(28);
@@ -127,10 +131,39 @@ export function generateInvoicePDF(invoice: Invoice): jsPDF {
     doc.text(noteLines, 20, finalY + 47);
   }
 
-  // Footer
-  doc.setFontSize(8);
-  doc.setTextColor(156, 163, 175);
-  doc.text("Generated with InvoiceFlow", 105, 285, { align: "center" });
+  // Footer — watermark for free users, clean for Pro
+  if (!isPro) {
+    // Diagonal watermark across the page
+    doc.saveGraphicsState();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const GState = (doc as any).GState;
+    doc.setGState(new GState({ opacity: 0.06 }));
+    doc.setFontSize(60);
+    doc.setTextColor(99, 102, 241);
+    doc.text("InvoiceFlow.com", 105, 160, {
+      align: "center",
+      angle: 35,
+    });
+    doc.restoreGraphicsState();
+
+    // Footer branding
+    doc.setFontSize(9);
+    doc.setTextColor(99, 102, 241);
+    doc.setFont("helvetica", "bold");
+    doc.text("Created with InvoiceFlow.com — Free Invoice Generator", 105, 282, {
+      align: "center",
+    });
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(7);
+    doc.setTextColor(156, 163, 175);
+    doc.text("Upgrade to Pro to remove branding", 105, 288, {
+      align: "center",
+    });
+  } else {
+    doc.setFontSize(8);
+    doc.setTextColor(156, 163, 175);
+    doc.text("Generated with InvoiceFlow", 105, 285, { align: "center" });
+  }
 
   return doc;
 }

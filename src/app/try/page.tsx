@@ -29,6 +29,8 @@ export default function TryFreePage() {
     status: "draft",
   });
   const [downloaded, setDownloaded] = useState(false);
+  const [email, setEmail] = useState("");
+  const [emailCaptured, setEmailCaptured] = useState(false);
 
   function updateField(field: keyof Invoice, value: string | number) {
     setInvoice((prev) => ({ ...prev, [field]: value }));
@@ -66,7 +68,15 @@ export default function TryFreePage() {
   const tax = subtotal * (invoice.tax_rate / 100);
   const total = subtotal + tax;
 
-  function handleDownload() {
+  async function handleDownload() {
+    if (!emailCaptured && email) {
+      fetch("/api/collect-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, source: "try-page" }),
+      });
+      setEmailCaptured(true);
+    }
     const doc = generateInvoicePDF(invoice);
     doc.save(`${invoice.invoice_number}.pdf`);
     setDownloaded(true);
@@ -368,12 +378,24 @@ export default function TryFreePage() {
         </div>
 
         <div className="mt-8 text-center">
-          <button
-            onClick={handleDownload}
-            className="bg-primary text-white px-10 py-4 rounded-xl text-lg font-semibold hover:bg-primary-dark transition-colors shadow-lg shadow-primary/25"
-          >
-            Download PDF Invoice — Free
-          </button>
+          <div className="max-w-md mx-auto flex gap-2 mb-4">
+            <input
+              type="email"
+              placeholder="your@email.com (optional, for invoice tips)"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="flex-1 px-4 py-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
+            />
+            <button
+              onClick={handleDownload}
+              className="bg-primary text-white px-8 py-3 rounded-xl text-lg font-semibold hover:bg-primary-dark transition-colors shadow-lg shadow-primary/25 whitespace-nowrap"
+            >
+              Download PDF
+            </button>
+          </div>
+          <p className="text-xs text-gray-400">
+            We&apos;ll send you invoicing tips. Unsubscribe anytime.
+          </p>
           {downloaded && (
             <div className="mt-6 bg-green-50 border border-green-200 rounded-xl p-6 max-w-lg mx-auto">
               <p className="text-green-800 font-semibold">

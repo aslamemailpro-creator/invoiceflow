@@ -13,6 +13,7 @@ export default function NewInvoicePage() {
   const router = useRouter();
   const [saving, setSaving] = useState(false);
   const [userId, setUserId] = useState<string>("");
+  const [isPro, setIsPro] = useState(false);
 
   const [invoice, setInvoice] = useState<Invoice>({
     invoice_number: `INV-${Date.now().toString().slice(-6)}`,
@@ -41,6 +42,12 @@ export default function NewInvoicePage() {
         return;
       }
       setUserId(user.id);
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("is_pro")
+        .eq("id", user.id)
+        .single();
+      setIsPro(profile?.is_pro || false);
     }
     checkAuth();
   }, [router]);
@@ -103,7 +110,7 @@ export default function NewInvoicePage() {
   }
 
   function handleDownloadPDF() {
-    const doc = generateInvoicePDF(invoice);
+    const doc = generateInvoicePDF(invoice, { isPro });
     doc.save(`${invoice.invoice_number}.pdf`);
   }
 
