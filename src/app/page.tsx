@@ -670,6 +670,11 @@ export default function Home() {
                     Log In
                   </Link>
                 </li>
+                <li>
+                  <Link href="/revision" className="hover:text-white">
+                    Révision Code
+                  </Link>
+                </li>
               </ul>
             </div>
           </div>
